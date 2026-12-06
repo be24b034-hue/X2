@@ -56,7 +56,9 @@ namespace WindX2.UI
             bar.BorderBrush = new LinearGradientBrush(new GradientStopCollection { new(L.Rim, 0), new(Color.FromArgb((byte)(L.Rim.A / 4), L.Rim.R, L.Rim.G, L.Rim.B), .5), new(Color.FromArgb((byte)(L.Rim.A / 2), L.Rim.R, L.Rim.G, L.Rim.B), 1) }, 90);
             // live glass: Windows blurs the real windows behind the dock; we only add a light tint + rim
             bar.Background = Glass.Tint(L, false);
-            Content = bar;
+            var shadow = new Border { CornerRadius = new CornerRadius(rad), Background = Brushes.Black, Opacity = Store.S.Look == "white" ? .16 : .38, Margin = new Thickness(3, 7, 3, -3), Effect = new BlurEffect { Radius = 16, RenderingBias = RenderingBias.Performance }, CacheMode = new BitmapCache() };
+            var root = new Grid { Margin = new Thickness(Shade) }; root.Children.Add(shadow); root.Children.Add(bar);
+            Content = root;
             foreach (var t in tiles) t.Refresh();
             RebakeSoon();
         }
@@ -165,7 +167,7 @@ namespace WindX2.UI
         {
             var wa = App.WorkArea();
             Left = Math.Round(wa.Left + (wa.Width - ActualWidth) / 2);
-            Top = Store.S.DockPosition == "top" ? wa.Top + 8 : wa.Bottom - ActualHeight - 8;
+            Top = Store.S.DockPosition == "top" ? wa.Top + 8 - Shade : wa.Bottom - ActualHeight - 8 + Shade;
         }
         /// <summary>Re-apply the live blur + rounded clip (only needed when the dock's size or look changes).</summary>
         public void RebakeSoon() => Dispatcher.BeginInvoke(new Action(Rebake), System.Windows.Threading.DispatcherPriority.Background);
@@ -212,7 +214,9 @@ namespace WindX2.UI
             inner = new StackPanel { Children = { head, content }, RenderTransform = new TranslateTransform(0, 8), Opacity = 0 };
             panel = new Border { Width = t.CardWidth, Padding = new Thickness(18), CornerRadius = new CornerRadius(22), Background = Glass.Tint(L, true), BorderThickness = new Thickness(1), BorderBrush = L.TileBorderB, Child = inner };
             TextElement.SetFontFamily(panel, Theme.Font);
-            Content = panel;
+            var sh = new Border { CornerRadius = new CornerRadius(22), Background = Brushes.Black, Opacity = .34, Margin = new Thickness(4, 10, 4, -4), Effect = new BlurEffect { Radius = 20, RenderingBias = RenderingBias.Performance }, CacheMode = new BitmapCache() };
+            var g = new Grid { Margin = new Thickness(16) }; g.Children.Add(sh); g.Children.Add(panel);
+            Content = g;
             Loaded += (s, e) => { Position(); Bake(); Animate(true); Activate(); };
             SizeChanged += (s, e) => { if (IsLoaded) Bake(); };
             // close only after the card really had focus and then lost it (a click elsewhere)
@@ -225,7 +229,7 @@ namespace WindX2.UI
             var dpi = VisualTreeHelper.GetDpi(this); var p = anchor.PointToScreen(new Point(anchor.ActualWidth / 2, 0));
             double cx = p.X / dpi.DpiScaleX, top = p.Y / dpi.DpiScaleY; var wa = App.WorkArea();
             Left = Math.Clamp(cx - ActualWidth / 2, wa.Left, wa.Right - ActualWidth);
-            Top = Store.S.DockPosition == "top" ? top + anchor.ActualHeight + 18 : top - ActualHeight - 18;
+            Top = Store.S.DockPosition == "top" ? top + anchor.ActualHeight + 2 : top - ActualHeight - 2;
         }
         void Bake() => Glass.Apply(this, 22, Theme.Current, true); // live blur of the real windows behind
         void Animate(bool open)

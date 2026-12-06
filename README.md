@@ -8,9 +8,9 @@ of the way of your work.
 
 ## Highlights
 
-- **Live glass** — the dock and its cards blur whatever is *really* behind them (your apps, video,
-  the desktop), drawn by Windows on the GPU. Six looks: Liquid Glass, iOS Glass, Glass, Midnight,
-  Black and White.
+- **Smoked glass** — the dock and its cards are see-through: your *real* apps show softly behind
+  them, with perfectly curved, anti-aliased edges and soft shadows. Six looks: Liquid Glass,
+  iOS Glass, Glass, Midnight, Black and White.
 - **Smart dock** — pinned and running apps with live indicators, right-click menus (pin, new window,
   open file location, close), middle-click for a new window, drop files on an app to open them.
 - **Live widgets** — Claude Code usage, Screen Time, Pomodoro, Timer, Stopwatch, Now Playing,
@@ -64,7 +64,7 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 | `UI/DockWindow.cs` | The dock, apps and pop-up cards |
 | `UI/Tiles.cs` | All widgets and their cards |
 | `UI/NotchWindow.cs` | The notch and live activities |
-| `UI/Glass.cs` | Live glass (Windows acrylic) |
+| `UI/Glass.cs` | Smoked-glass surfaces |
 | `UI/SettingsWindow.cs` | Settings |
 
 Settings live in `%AppData%\WindX2`. To uninstall, quit WindX² and delete its folder and that one.

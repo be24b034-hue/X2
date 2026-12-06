@@ -18,7 +18,8 @@ namespace WindX2.Core
         public static async void Live()
         {
             Active = true;
-            await Task.Delay(5000);
+            await Task.Delay(4000);
+            await Task.Delay(1000);
             var t = Tiles.Make("screentime"); t.Setup(40); DockWindow.Instance.ToggleCard(t, DockWindow.Instance.Content as FrameworkElement);
             await Task.Delay(9000); DockWindow.Instance.CloseCard(); await Task.Delay(2000);
             var p = Process.GetCurrentProcess(); p.Refresh(); File.WriteAllText(Path.Combine(Store.Dir, "mem.txt"), $"workingSet={p.WorkingSet64 / 1048576}MB private={p.PrivateMemorySize64 / 1048576}MB");
