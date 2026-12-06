@@ -49,6 +49,7 @@ namespace WindX2.UI
             Section("Dock");
             var dk = new StackPanel();
             dk.Children.Add(Line2("Show the dock", Toggle(Store.S.DockEnabled, v => { Store.S.DockEnabled = v; Store.Save(); App.ApplyVisibility(); })));
+            dk.Children.Add(Line2("Keep apps above the dock", Toggle(Store.S.ReserveSpace, v => { Store.S.ReserveSpace = v; Store.Save(); DockWindow.Instance?.Place(); })));
             dk.Children.Add(Line2("Position", Seg(new[] { ("bottom", "Bottom"), ("top", "Top") }, Store.S.DockPosition, v => { Store.S.DockPosition = v; Store.Save(); App.ApplyLook(); })));
             dk.Children.Add(Line2("Size", Seg(new[] { ("s", "S"), ("m", "M"), ("l", "L") }, Store.S.DockSize, v => { Store.S.DockSize = v; Store.Save(); App.ApplyLook(); })));
             body.Children.Add(Card(dk));

@@ -19,6 +19,7 @@ namespace WindX2.Core
         public string DockSize { get; set; } = "m";           // s | m | l
         public bool DockEnabled { get; set; } = true;
         public bool NotchEnabled { get; set; } = true;
+        public bool ReserveSpace { get; set; } = true;        // maximized apps stop above the dock
         public bool Clock24 { get; set; } = false;
         public bool Sounds { get; set; } = true;
         public bool StartWithWindows { get; set; } = false;

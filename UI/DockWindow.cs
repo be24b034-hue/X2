@@ -31,7 +31,7 @@ namespace WindX2.UI
             Glass.Prepare(this);
             Topmost = true; ShowInTaskbar = false; ShowActivated = false; SizeToContent = SizeToContent.WidthAndHeight; Title = "WindX² Dock";
             UseLayoutRounding = true; SnapsToDevicePixels = true;
-            SourceInitialized += (s, e) => { Native.MakeToolWindow(new WindowInteropHelper(this).Handle, true); Glass.Init(this); };
+            SourceInitialized += (s, e) => { Native.MakeToolWindow(new WindowInteropHelper(this).Handle, true); Glass.Init(this); appBar = new AppBar(this); appBar.Changed += OnBarsChanged; };
             SizeChanged += (s, e) => { Place(); RebakeSoon(); };
             Build();
             ContextMenu = DockMenu();
@@ -163,11 +163,29 @@ namespace WindX2.UI
         }
 
         // ---------------- placement + glass ----------------
+        // ---- reserved screen space (maximized apps stop above the dock) ----
+        AppBar appBar; string reservedKey = ""; DateTime lastSet;
+        void OnBarsChanged() { if ((DateTime.UtcNow - lastSet).TotalMilliseconds < 600) return; Dispatcher.BeginInvoke(new Action(() => { reservedKey = ""; Place(); })); }
+        public void ReleaseSpace() { appBar?.Release(); reservedKey = ""; }
+
         public void Place()
         {
-            var wa = App.WorkArea();
-            Left = Math.Round(wa.Left + (wa.Width - ActualWidth) / 2);
-            Top = Store.S.DockPosition == "top" ? wa.Top + 8 - Shade : wa.Bottom - ActualHeight - 8 + Shade;
+            if (bar == null) return;
+            bool top = Store.S.DockPosition == "top"; double barH = bar.ActualHeight > 0 ? bar.ActualHeight : th + 12;
+            var b = App.ScreenBounds(); double scale = App.DpiScale();
+            Left = Math.Round(b.Left + (b.Width - ActualWidth) / 2);
+            if (Store.S.ReserveSpace && IsVisible && appBar != null)
+            {
+                int px = (int)Math.Round((barH + 16) * scale); string key = $"{top}:{px}";
+                if (key != reservedKey) { reservedKey = key; lastSet = DateTime.UtcNow; appBar.Reserve(top, px); }
+                double rTop = appBar.Rect.Top / scale, rBottom = appBar.Rect.Bottom / scale;
+                Top = top ? rTop + 8 - Shade : rBottom - 8 - barH - Shade;
+            }
+            else
+            {
+                ReleaseSpace(); var wa = App.WorkArea();
+                Top = top ? wa.Top + 8 - Shade : wa.Bottom - 8 - barH - Shade;
+            }
         }
         /// <summary>Re-apply the live blur + rounded clip (only needed when the dock's size or look changes).</summary>
         public void RebakeSoon() => Dispatcher.BeginInvoke(new Action(Rebake), System.Windows.Threading.DispatcherPriority.Background);

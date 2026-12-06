@@ -24,12 +24,12 @@ namespace WindX2
             if (!first) return;
             // never compete with the user's work
             try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
-            AppDomain.CurrentDomain.UnhandledException += (s, e) => { Taskbar.Restore(); Store.SaveNow(); };
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => { try { dock?.ReleaseSpace(); } catch { } Taskbar.Restore(); Store.SaveNow(); };
             var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             app.DispatcherUnhandledException += (s, e) => { e.Handled = true; LogError(e.Exception); };
             app.Startup += (s, e) => Boot();
-            app.Exit += (s, e) => { Taskbar.Restore(); Store.SaveNow(); ScreenTime.Save(); tray?.Dispose(); };
-            SystemEvents.SessionEnding += (s, e) => { Taskbar.Restore(); Store.SaveNow(); };
+            app.Exit += (s, e) => { dock?.ReleaseSpace(); Taskbar.Restore(); Store.SaveNow(); ScreenTime.Save(); tray?.Dispose(); };
+            SystemEvents.SessionEnding += (s, e) => { dock?.ReleaseSpace(); Taskbar.Restore(); Store.SaveNow(); };
             app.Run();
         }
 
@@ -98,7 +98,7 @@ namespace WindX2
         public static void ApplyVisibility()
         {
             bool full = Hub.Fullscreen;
-            if (dock != null) { if (Store.S.DockEnabled && !full) { dock.Show(); dock.Place(); dock.RebakeSoon(); } else dock.Hide(); }
+            if (dock != null) { if (Store.S.DockEnabled && !full) { dock.Show(); dock.Place(); dock.RebakeSoon(); } else { dock.ReleaseSpace(); dock.Hide(); } }
             if (notch != null) { if (Store.S.NotchEnabled && Store.S.DockPosition != "top" && !full) { notch.Show(); notch.Place(); } else notch.Hide(); }
         }
         public static void ApplyTaskbar() { Taskbar.Apply(Store.S.DockEnabled ? Store.S.Taskbar : "keep"); dock?.Place(); notch?.Place(); }
@@ -115,7 +115,7 @@ namespace WindX2
             }
             catch { }
         }
-        public static void Quit() { Taskbar.Restore(); Store.SaveNow(); ScreenTime.Save(); tray?.Dispose(); Current.Shutdown(); }
+        public static void Quit() { dock?.ReleaseSpace(); Taskbar.Restore(); Store.SaveNow(); ScreenTime.Save(); tray?.Dispose(); Current.Shutdown(); }
 
         static void BuildTray()
         {
